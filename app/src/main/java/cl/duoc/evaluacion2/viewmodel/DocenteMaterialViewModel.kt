@@ -73,6 +73,21 @@ class DocenteMaterialViewModel : ViewModel() {
             return
         }
 
+        val hayAlternativas = !datos.opcionA.isNullOrBlank() ||
+                !datos.opcionB.isNullOrBlank() ||
+                !datos.opcionC.isNullOrBlank() ||
+                !datos.respuestaCorrecta.isNullOrBlank()
+
+        if (hayAlternativas &&
+            (datos.opcionA.isNullOrBlank() ||
+                    datos.opcionB.isNullOrBlank() ||
+                    datos.opcionC.isNullOrBlank() ||
+                    datos.respuestaCorrecta.isNullOrBlank())
+        ) {
+            mensaje = "Completa las tres alternativas y marca la correcta"
+            return
+        }
+
         viewModelScope.launch {
             enviando = true
             mensaje = ""

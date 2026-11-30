@@ -24,6 +24,7 @@ import cl.duoc.evaluacion2.session.Sesion
 import cl.duoc.evaluacion2.screens.LoginScreen
 import cl.duoc.evaluacion2.screens.RegistroScreen
 import cl.duoc.evaluacion2.screens.EstudianteScreen
+import cl.duoc.evaluacion2.screens.EstudianteContenidosScreen
 import cl.duoc.evaluacion2.screens.ActividadMatematicaScreen
 import cl.duoc.evaluacion2.screens.ActividadOtraAsignaturaScreen
 import cl.duoc.evaluacion2.screens.DocenteScreen
@@ -42,6 +43,8 @@ import cl.duoc.evaluacion2.viewmodel.RegistroViewModel
 import cl.duoc.evaluacion2.viewmodel.RegistroViewModelFactory
 import cl.duoc.evaluacion2.viewmodel.EstudianteViewModel
 import cl.duoc.evaluacion2.viewmodel.EstudianteViewModelFactory
+import cl.duoc.evaluacion2.viewmodel.EstudianteContenidosViewModel
+import cl.duoc.evaluacion2.viewmodel.EstudianteContenidosViewModelFactory
 import cl.duoc.evaluacion2.viewmodel.DocenteViewModel
 import cl.duoc.evaluacion2.viewmodel.DocenteViewModelFactory
 import cl.duoc.evaluacion2.viewmodel.UTPViewModel
@@ -273,6 +276,10 @@ fun AppNavigation() {
                     }
                 },
 
+                onAbrirContenidos = {
+                    navController.navigate("estudiante-contenidos")
+                },
+
                 onCerrarSesion = {
 
                     navController.popBackStack(
@@ -280,6 +287,23 @@ fun AppNavigation() {
                         false
                     )
                 }
+            )
+        }
+
+        // ESTUDIANTE: CONTENIDOS PUBLICADOS, AVANCE Y DESCARGA OFFLINE
+        composable("estudiante-contenidos") {
+
+            val contenidosViewModel: EstudianteContenidosViewModel = viewModel(
+                factory = remember(context) {
+                    EstudianteContenidosViewModelFactory(
+                        context.applicationContext
+                    )
+                }
+            )
+
+            EstudianteContenidosScreen(
+                viewModel = contenidosViewModel,
+                onVolver = { navController.popBackStack() }
             )
         }
 

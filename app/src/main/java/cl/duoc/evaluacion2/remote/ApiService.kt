@@ -1,6 +1,7 @@
 package cl.duoc.evaluacion2.remote
 
 import okhttp3.MultipartBody
+import okhttp3.ResponseBody
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.Multipart
@@ -8,6 +9,7 @@ import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Part
 import retrofit2.http.Path
+import retrofit2.http.Streaming
 
 data class LoginRequest(
     val correo: String,
@@ -37,7 +39,11 @@ data class ContenidoDto(
     val actualizado: String?,
     val archivoNombre: String?,
     val archivoTipo: String?,
-    val archivoRuta: String?
+    val archivoRuta: String?,
+    val opcionA: String?,
+    val opcionB: String?,
+    val opcionC: String?,
+    val respuestaCorrecta: String?
 )
 
 data class ContenidoRequest(
@@ -47,12 +53,25 @@ data class ContenidoRequest(
     val descripcionOA: String,
     val explicacion: String,
     val tituloActividad: String,
-    val pregunta: String
+    val pregunta: String,
+    val opcionA: String? = null,
+    val opcionB: String? = null,
+    val opcionC: String? = null,
+    val respuestaCorrecta: String? = null
 )
 
 data class CambioEstadoRequest(
     val accion: String,
     val observacion: String?
+)
+
+data class RespuestaRequest(
+    val opcion: String
+)
+
+data class RespuestaResultado(
+    val correcta: Boolean,
+    val respuestaCorrecta: String
 )
 
 interface ApiService {
@@ -84,4 +103,14 @@ interface ApiService {
         @Path("id") id: Long,
         @Part archivo: MultipartBody.Part
     ): ContenidoDto
+
+    @POST("api/contenidos/{id}/responder")
+    suspend fun responder(
+        @Path("id") id: Long,
+        @Body datos: RespuestaRequest
+    ): RespuestaResultado
+
+    @Streaming
+    @GET("api/contenidos/{id}/archivo")
+    suspend fun descargarArchivo(@Path("id") id: Long): ResponseBody
 }

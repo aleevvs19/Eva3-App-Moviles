@@ -50,6 +50,11 @@ fun DocenteMaterialScreen(
     var tituloActividad by remember { mutableStateOf("") }
     var pregunta by remember { mutableStateOf("") }
 
+    var opcionA by remember { mutableStateOf("") }
+    var opcionB by remember { mutableStateOf("") }
+    var opcionC by remember { mutableStateOf("") }
+    var correcta by remember { mutableStateOf("") }
+
     var archivoUri by remember { mutableStateOf<Uri?>(null) }
     var archivoNombre by remember { mutableStateOf("") }
 
@@ -80,6 +85,10 @@ fun DocenteMaterialScreen(
         explicacion = ""
         tituloActividad = ""
         pregunta = ""
+        opcionA = ""
+        opcionB = ""
+        opcionC = ""
+        correcta = ""
         archivoUri = null
         archivoNombre = ""
     }
@@ -178,7 +187,51 @@ fun DocenteMaterialScreen(
             minLines = 2
         )
 
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(20.dp))
+
+        Text(
+            text = "Evaluación (opcional)",
+            style = MaterialTheme.typography.titleMedium
+        )
+
+        Text(
+            text = "Escribe las tres alternativas y marca la correcta.",
+            style = MaterialTheme.typography.bodySmall
+        )
+
+        Spacer(Modifier.height(8.dp))
+
+        listOf(
+            Triple("A", opcionA) { texto: String -> opcionA = texto },
+            Triple("B", opcionB) { texto: String -> opcionB = texto },
+            Triple("C", opcionC) { texto: String -> opcionC = texto }
+        ).forEach { (letra, valor, cambiar) ->
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                RadioButton(
+                    selected = correcta == letra,
+                    onClick = { correcta = letra }
+                )
+                OutlinedTextField(
+                    value = valor,
+                    onValueChange = cambiar,
+                    label = { Text("Alternativa $letra") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+            Spacer(Modifier.height(4.dp))
+        }
+
+        Text(
+            text = if (correcta.isEmpty()) "Correcta: sin marcar"
+            else "Correcta: $correcta",
+            style = MaterialTheme.typography.bodySmall
+        )
+
+        Spacer(Modifier.height(20.dp))
 
         Text(
             text = "Recurso de apoyo (opcional)",
@@ -230,7 +283,11 @@ fun DocenteMaterialScreen(
                         descripcionOA = descripcionOA,
                         explicacion = explicacion,
                         tituloActividad = tituloActividad,
-                        pregunta = pregunta
+                        pregunta = pregunta,
+                        opcionA = opcionA.ifBlank { null },
+                        opcionB = opcionB.ifBlank { null },
+                        opcionC = opcionC.ifBlank { null },
+                        respuestaCorrecta = correcta.ifBlank { null }
                     ),
                     archivo = archivoUri,
                     onListo = { limpiarFormulario() }
@@ -283,6 +340,10 @@ fun DocenteMaterialScreen(
 
                     Text("Unidad: ${material.unidad}")
                     Text("Estado: ${etiquetaEstado(material.estado)}")
+
+                    if (!material.opcionA.isNullOrBlank()) {
+                        Text("Incluye evaluación de 3 alternativas")
+                    }
 
                     if (!material.archivoNombre.isNullOrBlank()) {
                         Text("Archivo: ${material.archivoNombre}")

@@ -1,4 +1,3 @@
-
 package cl.duoc.evaluacion2.screens
 
 import androidx.compose.foundation.clickable
@@ -88,6 +87,7 @@ fun EstudianteScreen(
     asignaciones: Map<String, AsignacionDocente>,
     onAbrirAsignatura: (String) -> Unit,
     onAbrirPruebaFinal: (String) -> Unit,
+    onAbrirContenidos: () -> Unit,
     onCerrarSesion: () -> Unit
 ) {
 
@@ -156,6 +156,18 @@ fun EstudianteScreen(
         Text(
             text = "Bienvenido a MPAZ PRO 1.º"
         )
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        // CONTENIDOS PUBLICADOS POR UTP
+        Button(
+            onClick = onAbrirContenidos,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(64.dp)
+        ) {
+            Text("📚 Contenidos del profesor")
+        }
 
         Spacer(modifier = Modifier.height(24.dp))
 

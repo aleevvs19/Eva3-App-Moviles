@@ -1,4 +1,3 @@
-
 package cl.duoc.evaluacion2.local
 
 import android.content.Context
@@ -7,13 +6,15 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 
 @Database(
-    entities = [Usuario::class],
-    version = 1,
+    entities = [Usuario::class, ContenidoLocal::class],
+    version = 2,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun usuarioDao(): UsuarioDao
+
+    abstract fun contenidoLocalDao(): ContenidoLocalDao
 
     companion object {
 
@@ -30,9 +31,12 @@ abstract class AppDatabase : RoomDatabase() {
                     context.applicationContext,
                     AppDatabase::class.java,
                     "mpazpro_usuarios"
-                ).build().also {
-                    INSTANCE = it
-                }
+                )
+                    .fallbackToDestructiveMigration(true)
+                    .build()
+                    .also {
+                        INSTANCE = it
+                    }
             }
         }
     }
