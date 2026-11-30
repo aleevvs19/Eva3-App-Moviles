@@ -27,6 +27,7 @@ import cl.duoc.evaluacion2.screens.EstudianteScreen
 import cl.duoc.evaluacion2.screens.ActividadMatematicaScreen
 import cl.duoc.evaluacion2.screens.ActividadOtraAsignaturaScreen
 import cl.duoc.evaluacion2.screens.DocenteScreen
+import cl.duoc.evaluacion2.screens.DocenteMaterialScreen
 import cl.duoc.evaluacion2.screens.ConfiguracionPruebaScreen
 import cl.duoc.evaluacion2.screens.GestionUnidadesScreen
 import cl.duoc.evaluacion2.screens.UTPScreen
@@ -380,6 +381,9 @@ fun AppNavigation() {
                 onAbrirConfiguracion = {
                     navController.navigate("configuracion-prueba")
                 },
+                onAbrirMaterial = {
+                    navController.navigate("docente-material")
+                },
 
                 onVolver = {
 
@@ -388,6 +392,13 @@ fun AppNavigation() {
                         false
                     )
                 }
+            )
+        }
+
+        // DOCENTE: CARGAR MATERIAL
+        composable("docente-material") {
+            DocenteMaterialScreen(
+                onVolver = { navController.popBackStack() }
             )
         }
 

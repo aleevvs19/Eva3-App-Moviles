@@ -31,6 +31,7 @@ object Sesion {
                     ruta.startsWith("prueba-final") -> "estudiante"
 
             ruta == "docente" ||
+                    ruta == "docente-material" ||
                     ruta == "configuracion-prueba" ||
                     ruta == "informe-pedagogico" -> "docente"
 

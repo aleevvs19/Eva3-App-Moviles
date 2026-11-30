@@ -26,6 +26,7 @@ fun DocenteScreen(
     onGuardar: (String, String, Int) -> Boolean,
     onAbrirInforme: () -> Unit,
     onAbrirConfiguracion: () -> Unit,
+    onAbrirMaterial: () -> Unit,
     onVolver: () -> Unit
 ) {
 
@@ -116,6 +117,16 @@ fun DocenteScreen(
             modifier = Modifier.fillMaxWidth()
         ) {
             Text("📅 Configuración de pruebas y unidades")
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // CARGAR MATERIAL (imagen o audio) PARA REVISION DE UTP
+        Button(
+            onClick = onAbrirMaterial,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("📤 Cargar material")
         }
 
         Spacer(modifier = Modifier.height(16.dp))

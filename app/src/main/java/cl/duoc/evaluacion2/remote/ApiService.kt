@@ -1,9 +1,12 @@
 package cl.duoc.evaluacion2.remote
 
+import okhttp3.MultipartBody
 import retrofit2.http.Body
 import retrofit2.http.GET
+import retrofit2.http.Multipart
 import retrofit2.http.POST
 import retrofit2.http.PUT
+import retrofit2.http.Part
 import retrofit2.http.Path
 
 data class LoginRequest(
@@ -31,7 +34,10 @@ data class ContenidoDto(
     val observacion: String?,
     val autorCorreo: String?,
     val autorPerfil: String?,
-    val actualizado: String?
+    val actualizado: String?,
+    val archivoNombre: String?,
+    val archivoTipo: String?,
+    val archivoRuta: String?
 )
 
 data class ContenidoRequest(
@@ -70,5 +76,12 @@ interface ApiService {
     suspend fun cambiarEstado(
         @Path("id") id: Long,
         @Body datos: CambioEstadoRequest
+    ): ContenidoDto
+
+    @Multipart
+    @POST("api/contenidos/{id}/archivo")
+    suspend fun subirArchivo(
+        @Path("id") id: Long,
+        @Part archivo: MultipartBody.Part
     ): ContenidoDto
 }
