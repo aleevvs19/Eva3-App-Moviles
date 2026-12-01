@@ -1,4 +1,3 @@
-
 package cl.duoc.evaluacion2.screens
 
 import androidx.compose.foundation.layout.*
@@ -140,7 +139,8 @@ fun LoginScreen(
             }
         }
 
-        if (perfil.lowercase() == "estudiante") {
+        // Registro local deshabilitado: las cuentas se validan en el backend
+        if (false && perfil.lowercase() == "estudiante") {
 
             Spacer(Modifier.height(12.dp))
 

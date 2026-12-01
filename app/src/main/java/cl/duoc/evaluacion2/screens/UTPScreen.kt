@@ -1,5 +1,8 @@
 package cl.duoc.evaluacion2.screens
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -7,6 +10,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 
 import cl.duoc.evaluacion2.viewmodel.*
@@ -17,6 +21,8 @@ fun UTPScreen(
     onAbrirUnidades: () -> Unit,
     onVolver: () -> Unit
 ) {
+
+    val context = LocalContext.current
 
     val asignaturas = listOf(
         "lenguaje" to "Lenguaje y Comunicación",
@@ -69,6 +75,29 @@ fun UTPScreen(
         mutableStateOf("")
     }
 
+    // ---------- Archivo adjunto (imagen o audio) ----------
+
+    var archivoUri by remember { mutableStateOf<Uri?>(null) }
+    var archivoNombre by remember { mutableStateOf("") }
+
+    val selectorImagen = rememberLauncherForActivityResult(
+        ActivityResultContracts.GetContent()
+    ) { uri ->
+        if (uri != null) {
+            archivoUri = uri
+            archivoNombre = nombreDeArchivo(context.contentResolver, uri)
+        }
+    }
+
+    val selectorAudio = rememberLauncherForActivityResult(
+        ActivityResultContracts.GetContent()
+    ) { uri ->
+        if (uri != null) {
+            archivoUri = uri
+            archivoNombre = nombreDeArchivo(context.contentResolver, uri)
+        }
+    }
+
     fun limpiarFormulario() {
         idEditando = null
         asignatura = "matematica"
@@ -78,6 +107,8 @@ fun UTPScreen(
         explicacion = ""
         tituloActividad = ""
         pregunta = ""
+        archivoUri = null
+        archivoNombre = ""
     }
 
     Column(
@@ -201,6 +232,44 @@ fun UTPScreen(
 
         Spacer(Modifier.height(16.dp))
 
+        // ---------- RECURSO OPCIONAL ----------
+
+        Text(
+            text = "Recurso opcional (imagen o audio)",
+            style = MaterialTheme.typography.titleMedium
+        )
+
+        Spacer(Modifier.height(8.dp))
+
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(
+                onClick = { selectorImagen.launch("image/*") },
+                modifier = Modifier.weight(1f)
+            ) {
+                Text("🖼️ Imagen")
+            }
+            OutlinedButton(
+                onClick = { selectorAudio.launch("audio/*") },
+                modifier = Modifier.weight(1f)
+            ) {
+                Text("🎵 Audio")
+            }
+        }
+
+        if (archivoUri != null) {
+            Text("Archivo: $archivoNombre")
+            TextButton(
+                onClick = {
+                    archivoUri = null
+                    archivoNombre = ""
+                }
+            ) {
+                Text("Quitar archivo")
+            }
+        }
+
+        Spacer(Modifier.height(16.dp))
+
         Button(
             onClick = {
 
@@ -216,7 +285,9 @@ fun UTPScreen(
 
                 val correcto = viewModel.guardarContenido(
                     idEditando,
-                    datos
+                    datos,
+                    context.contentResolver,
+                    archivoUri
                 )
 
                 mensaje = if (correcto) {
@@ -251,6 +322,14 @@ fun UTPScreen(
         if (mensaje.isNotEmpty()) {
             Spacer(Modifier.height(8.dp))
             Text(mensaje)
+        }
+
+        if (viewModel.errorRed.isNotEmpty()) {
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = viewModel.errorRed,
+                color = MaterialTheme.colorScheme.error
+            )
         }
 
         Spacer(Modifier.height(32.dp))

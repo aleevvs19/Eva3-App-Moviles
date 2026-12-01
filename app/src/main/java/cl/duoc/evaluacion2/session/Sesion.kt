@@ -26,12 +26,11 @@ object Sesion {
 
     fun puedeEntrar(ruta: String): Boolean {
         val perfilDueno = when {
-            ruta == "estudiante" ||
+            ruta.startsWith("estudiante") ||
                     ruta.startsWith("actividad") ||
                     ruta.startsWith("prueba-final") -> "estudiante"
 
-            ruta == "docente" ||
-                    ruta == "docente-material" ||
+            ruta.startsWith("docente") ||
                     ruta == "configuracion-prueba" ||
                     ruta == "informe-pedagogico" -> "docente"
 

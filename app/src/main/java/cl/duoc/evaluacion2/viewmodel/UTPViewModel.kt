@@ -1,6 +1,8 @@
 package cl.duoc.evaluacion2.viewmodel
 
+import android.content.ContentResolver
 import android.content.Context
+import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -11,13 +13,20 @@ import cl.duoc.evaluacion2.remote.ApiClient
 import cl.duoc.evaluacion2.remote.CambioEstadoRequest
 import cl.duoc.evaluacion2.remote.ContenidoDto
 import cl.duoc.evaluacion2.remote.ContenidoRequest
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.MultipartBody
+import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONArray
 import org.json.JSONObject
 import retrofit2.HttpException
 import java.io.IOException
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
+
+private const val LIMITE_ARCHIVO_UTP = 15 * 1024 * 1024
 
 enum class EstadoUTP(val etiqueta: String) {
     BORRADOR("Borrador"),
@@ -105,6 +114,7 @@ class UTPViewModel(context: Context) : ViewModel() {
 
     private fun mensajeError(e: Exception): String = when (e) {
         is HttpException -> "Error del servidor (${e.code()})"
+        is IllegalStateException -> e.message ?: "No se pudo leer el archivo"
         is IOException -> "Sin conexión con el servidor"
         else -> "No se pudo completar la operación"
     }
@@ -178,7 +188,9 @@ class UTPViewModel(context: Context) : ViewModel() {
 
     fun guardarContenido(
         idEditar: Long?,
-        datos: DatosContenidoUTP
+        datos: DatosContenidoUTP,
+        resolver: ContentResolver? = null,
+        archivo: Uri? = null
     ): Boolean {
 
         val limpio = datos.copy(
@@ -220,7 +232,9 @@ class UTPViewModel(context: Context) : ViewModel() {
         if (idEditar == null) {
 
             ejecutar("Contenido creado como borrador") {
-                ApiClient.api.crearContenido(peticion).id
+                val id = ApiClient.api.crearContenido(peticion).id
+                subirSiHayArchivo(id, resolver, archivo)
+                id
             }
 
         } else {
@@ -236,11 +250,41 @@ class UTPViewModel(context: Context) : ViewModel() {
             }
 
             ejecutar("Borrador modificado") {
-                ApiClient.api.editarContenido(idEditar, peticion).id
+                val id = ApiClient.api.editarContenido(idEditar, peticion).id
+                subirSiHayArchivo(id, resolver, archivo)
+                id
             }
         }
 
         return true
+    }
+
+    private suspend fun subirSiHayArchivo(
+        id: Long,
+        resolver: ContentResolver?,
+        archivo: Uri?
+    ) {
+        if (resolver == null || archivo == null) return
+
+        val parte = withContext(Dispatchers.IO) {
+            val tipo = resolver.getType(archivo) ?: "application/octet-stream"
+            val nombre = nombreDeArchivo(resolver, archivo)
+
+            val bytes = resolver.openInputStream(archivo)?.use { it.readBytes() }
+                ?: throw IllegalStateException("No se pudo leer el archivo")
+
+            if (bytes.size > LIMITE_ARCHIVO_UTP) {
+                throw IllegalStateException("El archivo supera los 15 MB")
+            }
+
+            MultipartBody.Part.createFormData(
+                "archivo",
+                nombre,
+                bytes.toRequestBody(tipo.toMediaType())
+            )
+        }
+
+        ApiClient.api.subirArchivo(id, parte)
     }
 
     private fun cambiarEstado(
