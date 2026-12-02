@@ -1,98 +1,94 @@
-# MPAZ PRO 1.º — EVA 2
+# MPAZ PRO 1.º — EVA 3
 
 ## Descripción del proyecto
 
-Este proyecto corresponde a la Evaluación 2 de Desarrollo de Aplicaciones Móviles
+Este proyecto corresponde a la Evaluación 3 de Desarrollo de Aplicaciones Móviles
 
-Desarrollamos una aplicación en Android Studio llamada **MPAZ PRO 1.º**, basada en el caso de la Escuela Escritora Marcela Paz. Su objetivo es apoyar el aprendizaje de los estudiantes de primero básico mediante actividades educativas
+Continuamos la aplicación **MPAZ PRO 1.º**, basada en el caso de la Escuela Escritora Marcela Paz. En esta evaluación la conectamos a un backend con Spring Boot para que el material educativo lo carguen los docentes, lo autorice la Jefatura UTP y lo pueda usar cada estudiante, incluso sin internet
 
-La aplicación cuenta con tres perfiles: Estudiante, Docente y Jefatura UTP, cada uno con diferentes funciones
+El backend está en otro repositorio: **Backend-App-Moviles**
+
+## Qué se agregó en la EVA 3
+
+- Inicio de sesión real contra el servidor, con un token JWT
+- Tres perfiles con permisos distintos: Estudiante, Docente y Jefatura UTP
+- Navegación segura: cada perfil solo puede abrir sus propias pantallas
+- El docente carga material con alternativas y una imagen o audio
+- La Jefatura UTP aprueba, rechaza (con motivo), publica y deshabilita el material, y también puede cargar material propio con archivo
+- El estudiante ve solo el material publicado, tiene una barra de avance y responde evaluaciones que corrige el servidor
+- El estudiante puede descargar los recursos para verlos sin conexión
 
 ## Tecnologías utilizadas
 
-Para desarrollar la aplicación utilizamos:
+- **Kotlin** y **Jetpack Compose** para programar la app y crear las pantallas
+- **Material Design 3** para los componentes
+- **Navigation Compose** para moverse entre pantallas
+- **ViewModel** para la lógica de cada pantalla
+- **Retrofit y OkHttp** para comunicarse con el backend
+- **Room (SQLite)** para guardar una copia de los contenidos en el teléfono
 
-- **Kotlin:** para programar la aplicación
-- **Jetpack Compose:** para crear las pantallas
-- **Material Design 3:** para los botones, formularios y otros componentes
-- **NavController:** para navegar entre las pantallas
-- **SQLite con Room:** para registrar usuarios e iniciar sesión sin internet
-- **ViewModel:** para manejar la información y las funciones de la aplicación
-- **SharedPreferences:** para guardar información local de prueba
-
-## Funcionalidades de la aplicación
-
-### Estudiante
-
-El estudiante puede ingresar a las cuatro asignaturas: Lenguaje, Matemática, Ciencias Naturales e Historia
-
-Dentro de ellas puede realizar actividades con preguntas, seleccionar respuestas y revisar sus resultados. También puede consultar su progreso y acceder a una prueba final de demostración
+## Cómo funciona cada perfil
 
 ### Docente
-
-El docente puede seleccionar asignaturas, configurar fechas de disponibilidad y establecer la cantidad máxima de intentos
-
-También cuenta con una pantalla de informe pedagógico, donde puede ingresar observaciones de demostración
+Puede cargar material con título, explicación, pregunta, alternativas e imagen o audio. El material queda en revisión hasta que la Jefatura UTP lo autorice
 
 ### Jefatura UTP
+Revisa el material que llega: puede aprobarlo, rechazarlo escribiendo el motivo, publicarlo o deshabilitarlo. También puede crear material propio con un archivo adjunto
 
-UTP puede crear y editar contenidos educativos, enviarlos a revisión, aprobarlos, rechazarlos y publicarlos
+### Estudiante
+En **Mis contenidos** ve lo que está publicado. Puede descargar los recursos, responder la evaluación y ver su avance en una barra de progreso
 
-Además, cuenta con una bitácora que muestra los cambios realizados
+## Funcionamiento sin conexión
 
-## Inicio de sesión y registro
-
-Implementamos un sistema de registro e inicio de sesión utilizando **SQLite mediante Room**
-
-Los estudiantes pueden crear una cuenta con su nombre, correo y contraseña. Los usuarios quedan guardados localmente, por lo que pueden iniciar sesión aunque no tengan conexión a internet
-
-También tenemos usuarios de prueba para los tres perfiles
-
-## Navegación y formularios
-
-Utilizamos **NavController** para conectar las diferentes pantallas y permitir que el usuario navegue por la aplicación
-
-Los formularios de Docente y UTP permiten ingresar información y muestran el mensaje **«Para una futura actualización»**,
-
-Por ahora, estas funciones trabajan con datos locales de demostración y no están conectadas a una base de datos académica externa
-
-## Requisitos de la segunda entrega
-
-Para esta evaluación trabajamos principalmente en:
-
-1. Implementar las pantallas correspondientes a los tres perfiles
-2. Permitir la navegación entre las diferentes pantallas
-3. Incorporar los formularios necesarios y el mensaje solicitado
-4. Implementar registro e inicio de sesión con SQLite
-5. Preparar un video de máximo 90 segundos mostrando el funcionamiento de la aplicación
-
-## Cómo ejecutar el proyecto
-
-1. Descargar o clonar el repositorio
-2. Abrir el proyecto `Evaluacion2` en Android Studio
-3. Esperar que Gradle termine de sincronizar
-4. Iniciar el emulador
-5. Ejecutar la aplicación
-6. Seleccionar uno de los tres perfiles
+Cuando el estudiante abre sus contenidos, la app los guarda en Room. Si después no hay internet, se muestra esa copia. Los archivos descargados quedan en el teléfono y se pueden abrir sin conexión
 
 ## Usuarios de prueba
 
-| Perfil | Correo | Contraseña |
-|---|---|---|
-| Estudiante | estudiante01@mpazpro.test | 1234 |
-| Docente | docente01@mpazpro.test | 1234 |
-| UTP | utp01@mpazpro.test | 1234 |
+La contraseña de los tres es `1234`
 
-## Estado del proyecto
+| Perfil | Correo |
+|---|---|
+| Estudiante | estudiante01@mpazpro.test |
+| Docente | docente01@mpazpro.test |
+| Jefatura UTP | utp01@mpazpro.test |
 
-Para esta segunda entrega tenemos implementadas las pantallas de los tres perfiles, la navegación, los formularios y el registro e inicio de sesión con SQLite
+## Cómo ejecutar el proyecto
 
-También agregamos actividades interactivas, resultados, progreso y funciones de administración de contenidos
+1. Descargar o clonar este repositorio y abrirlo en Android Studio
+2. Arrancar el backend (ver el README de **Backend-App-Moviles**)
+3. Conectar el emulador, o el teléfono por cable, y ejecutar en la terminal:
 
-Algunas funciones, como las pruebas finales y los informes pedagógicos, todavía están en modo demostración y se podrán completar en futuras actualizaciones
+```powershell
+adb reverse tcp:8080 tcp:8080
+```
 
----
+4. Presionar **Run** en Android Studio
 
-**Desarrollo de Aplicaciones Móviles — Duoc UC**
+La dirección del servidor está en `remote/ApiClient.kt`. Por defecto usa `localhost:8080`, que funciona con el comando anterior. Si se prueba en un teléfono por WiFi, hay que poner la IP del computador
 
-**Proyecto: MPAZ PRO 1.º — Evaluación 2**
+La app necesita Android 7.0 (API 24) o superior
+
+## Estructura del proyecto
+
+```
+app/src/main/java/cl/duoc/evaluacion2/
+├── remote/       comunicación con el backend (Retrofit)
+├── local/        base de datos del teléfono (Room)
+├── session/      perfil de quien inició sesión y permisos de pantalla
+├── navigation/   rutas de la aplicación
+├── viewmodel/    lógica de cada pantalla
+├── screens/      pantallas
+└── ui/theme/     colores y tipografía
+```
+
+## Cosas que quedaron pendientes
+
+- El avance del estudiante se guarda solo en el teléfono, no en el servidor
+- Responder la evaluación necesita internet, porque la corrige el servidor
+- El registro de nuevos estudiantes está desactivado, se usan los usuarios de prueba
+- La conexión con el servidor es HTTP, pensada para pruebas
+- Las actividades de la EVA 2 (por ejemplo Matemática) siguen en la aplicación
+
+## Autor
+
+Alejandro Salazar
