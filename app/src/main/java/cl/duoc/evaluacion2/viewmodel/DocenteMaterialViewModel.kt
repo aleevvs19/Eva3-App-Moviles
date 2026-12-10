@@ -11,6 +11,7 @@ import androidx.lifecycle.viewModelScope
 import cl.duoc.evaluacion2.remote.ApiClient
 import cl.duoc.evaluacion2.remote.ContenidoDto
 import cl.duoc.evaluacion2.remote.ContenidoRequest
+import cl.duoc.evaluacion2.remote.PreguntaRequest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -66,26 +67,40 @@ class DocenteMaterialViewModel : ViewModel() {
         if (datos.unidad.isBlank() ||
             datos.descripcionOA.isBlank() ||
             datos.explicacion.isBlank() ||
-            datos.tituloActividad.isBlank() ||
-            datos.pregunta.isBlank()
+            datos.tituloActividad.isBlank()
         ) {
-            mensaje = "Completa todos los campos obligatorios"
+            mensaje = "Completa unidad, objetivo, explicación y título"
             return
         }
 
-        val hayAlternativas = !datos.opcionA.isNullOrBlank() ||
-                !datos.opcionB.isNullOrBlank() ||
-                !datos.opcionC.isNullOrBlank() ||
-                !datos.respuestaCorrecta.isNullOrBlank()
+        val preguntas = datos.preguntas.orEmpty()
 
-        if (hayAlternativas &&
-            (datos.opcionA.isNullOrBlank() ||
-                    datos.opcionB.isNullOrBlank() ||
-                    datos.opcionC.isNullOrBlank() ||
-                    datos.respuestaCorrecta.isNullOrBlank())
-        ) {
-            mensaje = "Completa las tres alternativas y marca la correcta"
+        if (preguntas.isEmpty()) {
+            mensaje = "Agrega al menos una pregunta"
             return
+        }
+
+        preguntas.forEachIndexed { indice, p ->
+            if (p.texto.isBlank() ||
+                p.opcionA.isBlank() ||
+                p.opcionB.isBlank() ||
+                p.opcionC.isBlank() ||
+                p.respuestaCorrecta.isBlank()
+            ) {
+                mensaje = "Completa la pregunta ${indice + 1}: " +
+                        "texto, tres alternativas y la correcta"
+                return
+            }
+        }
+
+        val limpias = preguntas.map {
+            it.copy(
+                texto = it.texto.trim(),
+                opcionA = it.opcionA.trim(),
+                opcionB = it.opcionB.trim(),
+                opcionC = it.opcionC.trim(),
+                explicacion = it.explicacion?.trim()?.ifBlank { null }
+            )
         }
 
         viewModelScope.launch {
@@ -100,11 +115,12 @@ class DocenteMaterialViewModel : ViewModel() {
                         descripcionOA = datos.descripcionOA.trim(),
                         explicacion = datos.explicacion.trim(),
                         tituloActividad = datos.tituloActividad.trim(),
-                        pregunta = datos.pregunta.trim()
+                        pregunta = limpias.first().texto,
+                        preguntas = limpias
                     )
                 )
 
-                var aviso = "Material enviado a revisión de UTP"
+                var aviso = "Lección enviada a revisión de UTP"
 
                 if (archivo != null) {
                     try {
@@ -113,7 +129,7 @@ class DocenteMaterialViewModel : ViewModel() {
                         }
                         ApiClient.api.subirArchivo(creado.id, parte)
                     } catch (e: Exception) {
-                        aviso = "Material enviado, pero el archivo no se pudo subir: " +
+                        aviso = "Lección enviada, pero el archivo no se pudo subir: " +
                                 textoError(e)
                     }
                 }

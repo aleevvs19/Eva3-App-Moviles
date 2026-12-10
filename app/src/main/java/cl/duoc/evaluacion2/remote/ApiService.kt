@@ -23,6 +23,26 @@ data class LoginResponse(
     val nombre: String
 )
 
+data class PreguntaDto(
+    val id: Long?,
+    val orden: Int?,
+    val texto: String,
+    val opcionA: String,
+    val opcionB: String,
+    val opcionC: String,
+    val respuestaCorrecta: String?,
+    val explicacion: String?
+)
+
+data class PreguntaRequest(
+    val texto: String,
+    val opcionA: String,
+    val opcionB: String,
+    val opcionC: String,
+    val respuestaCorrecta: String,
+    val explicacion: String?
+)
+
 data class ContenidoDto(
     val id: Long,
     val asignaturaId: String,
@@ -43,7 +63,8 @@ data class ContenidoDto(
     val opcionA: String?,
     val opcionB: String?,
     val opcionC: String?,
-    val respuestaCorrecta: String?
+    val respuestaCorrecta: String?,
+    val preguntas: List<PreguntaDto>? = null
 )
 
 data class ContenidoRequest(
@@ -57,7 +78,8 @@ data class ContenidoRequest(
     val opcionA: String? = null,
     val opcionB: String? = null,
     val opcionC: String? = null,
-    val respuestaCorrecta: String? = null
+    val respuestaCorrecta: String? = null,
+    val preguntas: List<PreguntaRequest>? = null
 )
 
 data class CambioEstadoRequest(
@@ -66,12 +88,14 @@ data class CambioEstadoRequest(
 )
 
 data class RespuestaRequest(
-    val opcion: String
+    val opcion: String,
+    val preguntaId: Long? = null
 )
 
 data class RespuestaResultado(
     val correcta: Boolean,
-    val respuestaCorrecta: String
+    val respuestaCorrecta: String,
+    val explicacion: String? = null
 )
 
 interface ApiService {
