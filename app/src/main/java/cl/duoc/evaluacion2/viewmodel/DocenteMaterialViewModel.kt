@@ -9,6 +9,8 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cl.duoc.evaluacion2.remote.ApiClient
+import cl.duoc.evaluacion2.remote.AsignacionDto
+import cl.duoc.evaluacion2.remote.AsignacionRequest
 import cl.duoc.evaluacion2.remote.ContenidoDto
 import cl.duoc.evaluacion2.remote.ContenidoRequest
 import cl.duoc.evaluacion2.remote.PreguntaRequest
@@ -20,6 +22,10 @@ import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import retrofit2.HttpException
 import java.io.IOException
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
 
 private const val TAMANO_MAXIMO_BYTES = 15 * 1024 * 1024
 
@@ -38,6 +44,10 @@ class DocenteMaterialViewModel : ViewModel() {
     var materiales by mutableStateOf<List<ContenidoDto>>(emptyList())
         private set
 
+    // Asignaciones ya hechas, por id de contenido
+    var asignaciones by mutableStateOf<Map<Long, AsignacionDto>>(emptyMap())
+        private set
+
     var enviando by mutableStateOf(false)
         private set
 
@@ -47,9 +57,40 @@ class DocenteMaterialViewModel : ViewModel() {
     fun cargar() {
         viewModelScope.launch {
             try {
+                // Las propias del docente y todo lo autorizado o publicado
+                // (incluye lo que crea la Jefatura UTP, para poder asignarlo)
                 materiales = ApiClient.api.contenidos()
-                    .filter { it.autorPerfil == "docente" }
+                    .filter {
+                        it.autorPerfil == "docente" ||
+                                it.estado == "AUTORIZADO" ||
+                                it.estado == "PUBLICADO"
+                    }
                     .sortedByDescending { it.id }
+
+                asignaciones = ApiClient.api.asignaciones()
+                    .associateBy { it.contenidoId }
+            } catch (e: Exception) {
+                mensaje = textoError(e)
+            }
+        }
+    }
+
+    // Deja la lección disponible para los estudiantes desde hoy
+    fun asignar(contenidoId: Long) {
+        viewModelScope.launch {
+            try {
+                // Se usa la hora de Chile, porque el servidor compara con su fecha local
+                val formato = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+                formato.timeZone = TimeZone.getTimeZone("America/Santiago")
+                val hoy = formato.format(Date())
+
+                ApiClient.api.asignar(
+                    contenidoId,
+                    AsignacionRequest(hoy, 3)
+                )
+
+                mensaje = "Lección asignada: los estudiantes la verán cuando esté publicada"
+                cargar()
             } catch (e: Exception) {
                 mensaje = textoError(e)
             }

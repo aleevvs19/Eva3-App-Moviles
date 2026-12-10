@@ -397,7 +397,7 @@ fun DocenteMaterialScreen(
         Spacer(Modifier.height(20.dp))
 
         Text(
-            text = "Mis lecciones enviadas",
+            text = "Lecciones enviadas y autorizadas",
             style = MaterialTheme.typography.titleMedium
         )
 
@@ -440,6 +440,33 @@ fun DocenteMaterialScreen(
                     ) {
                         Spacer(Modifier.height(4.dp))
                         Text("Observación de UTP: ${material.observacion}")
+                    }
+
+                    if (material.autorPerfil == "utp") {
+                        Text("Creada por: Jefatura UTP")
+                    }
+
+                    if (material.estado == "AUTORIZADO" ||
+                        material.estado == "PUBLICADO"
+                    ) {
+                        val asignacion = viewModel.asignaciones[material.id]
+
+                        Spacer(Modifier.height(8.dp))
+
+                        if (asignacion != null) {
+                            Text("Asignada: disponible desde ${asignacion.disponibleDesde}")
+                        }
+
+                        Button(
+                            onClick = { viewModel.asignar(material.id) }
+                        ) {
+                            Text(
+                                if (asignacion == null)
+                                    "Asignar a estudiantes"
+                                else
+                                    "Actualizar fecha a hoy"
+                            )
+                        }
                     }
                 }
             }

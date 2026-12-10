@@ -98,6 +98,17 @@ data class RespuestaResultado(
     val explicacion: String? = null
 )
 
+data class AsignacionDto(
+    val contenidoId: Long,
+    val disponibleDesde: String,
+    val maxIntentos: Int
+)
+
+data class AsignacionRequest(
+    val disponibleDesde: String,
+    val maxIntentos: Int
+)
+
 interface ApiService {
 
     @POST("api/auth/login")
@@ -133,6 +144,15 @@ interface ApiService {
         @Path("id") id: Long,
         @Body datos: RespuestaRequest
     ): RespuestaResultado
+
+    @GET("api/asignaciones")
+    suspend fun asignaciones(): List<AsignacionDto>
+
+    @PUT("api/asignaciones/{contenidoId}")
+    suspend fun asignar(
+        @Path("contenidoId") contenidoId: Long,
+        @Body datos: AsignacionRequest
+    ): AsignacionDto
 
     @Streaming
     @GET("api/contenidos/{id}/archivo")
