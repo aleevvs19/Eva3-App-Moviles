@@ -9,6 +9,10 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import cl.duoc.evaluacion2.local.AppDatabase
 import cl.duoc.evaluacion2.local.ContenidoLocal
+import cl.duoc.evaluacion2.local.PreguntaLocal
+import cl.duoc.evaluacion2.local.listaPreguntas
+import cl.duoc.evaluacion2.local.mapaResultados
+import cl.duoc.evaluacion2.local.serializarPreguntas
 import cl.duoc.evaluacion2.remote.ApiClient
 import cl.duoc.evaluacion2.remote.ContenidoDto
 import cl.duoc.evaluacion2.remote.RespuestaRequest
@@ -21,8 +25,10 @@ import java.io.IOException
 
 data class ResultadoRespuesta(
     val contenidoId: Long,
+    val preguntaId: Long,
     val correcta: Boolean,
-    val letraCorrecta: String
+    val letraCorrecta: String,
+    val explicacion: String
 )
 
 class EstudianteContenidosViewModel(
@@ -81,7 +87,7 @@ class EstudianteContenidosViewModel(
         val locales = dao.todos().associateBy { it.id }
         val idsRemotos = remotos.map { it.id }.toSet()
 
-        // Contenidos que ya no están publicados
+        // Lecciones que ya no están publicadas
         locales.values.filter { it.id !in idsRemotos }.forEach {
             borrarArchivo(it.rutaLocal)
             dao.borrar(it.id)
@@ -91,10 +97,38 @@ class EstudianteContenidosViewModel(
             val previo = locales[r.id]
             var ruta = previo?.rutaLocal
 
-            // Si el profesor cambió el archivo, se descarta la copia vieja
+            // Si cambió el archivo en el servidor, se descarta la copia vieja
             if (previo != null && previo.archivoVersion != r.archivoRuta) {
                 borrarArchivo(ruta)
                 ruta = null
+            }
+
+            val preguntas = (r.preguntas ?: emptyList()).mapNotNull { p ->
+                val id = p.id ?: return@mapNotNull null
+                PreguntaLocal(id, p.texto, p.opcionA, p.opcionB, p.opcionC)
+            }
+
+            val resultados = previo?.resultados ?: ""
+            val respondidas = ContenidoLocal(
+                id = r.id,
+                asignaturaId = r.asignaturaId,
+                unidad = r.unidad,
+                descripcionOA = r.descripcionOA,
+                explicacion = r.explicacion,
+                tituloActividad = r.tituloActividad,
+                archivoNombre = r.archivoNombre,
+                archivoTipo = r.archivoTipo,
+                archivoVersion = r.archivoRuta,
+                rutaLocal = ruta,
+                preguntasJson = serializarPreguntas(preguntas),
+                resultados = resultados,
+                completado = false
+            ).mapaResultados()
+
+            val completado = if (preguntas.isEmpty()) {
+                previo?.completado ?: false
+            } else {
+                preguntas.all { it.id in respondidas }
             }
 
             dao.guardar(
@@ -105,16 +139,13 @@ class EstudianteContenidosViewModel(
                     descripcionOA = r.descripcionOA,
                     explicacion = r.explicacion,
                     tituloActividad = r.tituloActividad,
-                    pregunta = r.pregunta,
-                    opcionA = r.opcionA,
-                    opcionB = r.opcionB,
-                    opcionC = r.opcionC,
                     archivoNombre = r.archivoNombre,
                     archivoTipo = r.archivoTipo,
                     archivoVersion = r.archivoRuta,
                     rutaLocal = ruta,
-                    completado = previo?.completado ?: false,
-                    acerto = previo?.acerto
+                    preguntasJson = serializarPreguntas(preguntas),
+                    resultados = resultados,
+                    completado = completado
                 )
             )
         }
@@ -167,19 +198,35 @@ class EstudianteContenidosViewModel(
         }
     }
 
-    // ---------- Evaluación: la corrige el servidor ----------
+    // ---------- Evaluación: la corrige el servidor, pregunta por pregunta ----------
 
-    fun responder(c: ContenidoLocal, opcion: String) {
+    fun responder(c: ContenidoLocal, pregunta: PreguntaLocal, opcion: String) {
         viewModelScope.launch {
             try {
-                val r = ApiClient.api.responder(c.id, RespuestaRequest(opcion))
-                dao.guardar(c.copy(completado = true, acerto = r.correcta))
-                ultimoResultado = ResultadoRespuesta(
+                val r = ApiClient.api.responder(
                     c.id,
-                    r.correcta,
-                    r.respuestaCorrecta
+                    RespuestaRequest(opcion, pregunta.id)
+                )
+
+                val actuales = c.mapaResultados().toMutableMap()
+                actuales[pregunta.id] = r.correcta
+
+                val texto = actuales.entries.joinToString(",") {
+                    "${it.key}:${if (it.value) 1 else 0}"
+                }
+                val completo = c.listaPreguntas().all { it.id in actuales }
+
+                dao.guardar(c.copy(resultados = texto, completado = completo))
+
+                ultimoResultado = ResultadoRespuesta(
+                    contenidoId = c.id,
+                    preguntaId = pregunta.id,
+                    correcta = r.correcta,
+                    letraCorrecta = r.respuestaCorrecta,
+                    explicacion = r.explicacion ?: ""
                 )
                 mensaje = ""
+
             } catch (e: IOException) {
                 mensaje = "Necesitas conexión para responder la evaluación"
             } catch (e: HttpException) {
@@ -195,6 +242,14 @@ class EstudianteContenidosViewModel(
     fun marcarRevisado(c: ContenidoLocal) {
         viewModelScope.launch {
             dao.guardar(c.copy(completado = true))
+            contenidos = dao.todos()
+        }
+    }
+
+    fun reiniciarLeccion(c: ContenidoLocal) {
+        viewModelScope.launch {
+            dao.guardar(c.copy(resultados = "", completado = false))
+            ultimoResultado = null
             contenidos = dao.todos()
         }
     }
